@@ -380,59 +380,77 @@ All information which is logged to the file, before data acquisition begins.
 Because these are not “instrument data stream specific”, it is not necessary to select any instrument data stream before reading any of these fields.
 All of these items can also be read after selecting an instrument.
 A raw file has the following table of contents:
-Item	Purpose
-File header	General information about the file, such as “who created” and “creation date”
-Sample information	Information from the “sequence row” or batch, such as “vial number” or “sample ID”
-AutoSampler tray configuration	Details about the tray shape used.
-Instrument method	Data (text format) about the instrument settings. Note: The raw file reader does not show “binary method information” which is private to the instrument.
-Detector list	Lists the various detectors which are configured to store data and logs in the raw file.
+
+Item | Purpose
+----|---
+File header | General information about the file, such as “who created” and “creation date”
+Sample information | Information from the “sequence row” or batch, such as “vial number” or “sample ID”
+AutoSampler tray configuration | Details about the tray shape used.
+Instrument method | Data (text format) about the instrument settings. Note: The raw file reader does not show “binary method information” which is private to the instrument.
+Detector list | Lists the various detectors which are configured to store data and logs in the raw file.
 
 The following methods or properties can be used to inspect this information:
-File Header
+
+## File Header
+
+```
 IFileHeader FileHeader { get; }
+```
+
 See the chapter above on “Inspecting files” for details about the IFileHeader interface.
-Autosampler Tray information
 
+## Autosampler Tray information
+
+```
 IAutoSamplerInformation AutoSamplerInformation { get; }
+```
+
 This interface has the following properties:
-Property	Purpose
-int TrayIndex	For an autosampler with multiple trays, the tray number. -1 when “not applicable”
-int VialIndex	Vial index within the tray. -1 when “not applicable”
-int VialsPerTray	The number of vials or wells in the tray. -1 when “not applicable”. For a rectangular tray or plate, this will be “VialsPerTrayX” x “VialsPerTrayY”.
-int VialsPerTrayX	The number of vials or wells across the tray. -1 when “not applicable”
-int VialsPerTrayY	The number of vials or wells down the tray. -1 when “not applicable”
-TrayShape TrayShape	The shape of the tray:
 
-Rectangular, Circular, StaggeredOdd, StaggeredEven, Unknown, Invalid
-string TrayShapeAsString	Descriptive name of the tray shape.
-string TrayName	Name (model) of the tray
+Property | Purpose
+---|---
+int TrayIndex | For an autosampler with multiple trays, the tray number. -1 when “not applicable”
+int VialIndex | Vial index within the tray. -1 when “not applicable”
+int VialsPerTray | The number of vials or wells in the tray. -1 when “not applicable”. For a rectangular tray or plate, this will be “VialsPerTrayX” x “VialsPerTrayY”.
+int VialsPerTrayX | The number of vials or wells across the tray. -1 when “not applicable”
+int VialsPerTrayY | The number of vials or wells down the tray. -1 when “not applicable”
+TrayShape TrayShape | The shape of the tray: Rectangular, Circular, StaggeredOdd, StaggeredEven, Unknown, Invalid
+string TrayShapeAsString | Descriptive name of the tray shape.
+string TrayName | Name (model) of the tray
 
-Sample information
+## Sample information
+
 The data which is entered on the acquisition grid (for example, home page sequence editor) is called “Sample information”
 Use this property to obtain that information.
+
+```
 SampleInformation SampleInformation { get; }
+```
+
 This object has the following properties:
-Property	Purpose
-string Comment	Descriptive comment about sample
-string SampleId	Customer’s ID for the sample
-string SampleName	Customer’s name for the sample
-public string Vial	Vial or well used to acquire this sample.
-double InjectionVolume	Amount of sample injected ( micro liter)
-string Barcode	Barcode read by scanner.
-BarcodeStatusType BarcodeStatus	Determines if a barcode was read.
-string CalibrationLevel	Calibration or Qc Level
-double DilutionFactor	Bulk dilution factor (volume correction) of this sample.
-string InstrumentMethodFile	The instrument method filename used to acquire this sample.
-string RawFileName	Name of acquired file (excluding path).
-string CalibrationFile	Name of calibration file.
-double IstdAmount	The internal standard amount of this sample.
-int RowNumber	The row number of the sample, in the sequence.
-string Path	Path to original raw data (at time sequence was acquired).
-string ProcessingMethodFile	processing method filename
+
+Property | Purpose
+---|---
+string Comment | Descriptive comment about sample
+string SampleId | Customer’s ID for the sample
+string SampleName | Customer’s name for the sample
+public string Vial | Vial or well used to acquire this sample.
+double InjectionVolume | Amount of sample injected ( micro liter)
+string Barcode | Barcode read by scanner.
+BarcodeStatusType | BarcodeStatus	Determines if a barcode was read.
+string CalibrationLevel | Calibration or Qc Level
+double DilutionFactor | Bulk dilution factor (volume correction) of this sample.
+string InstrumentMethodFile | The instrument method filename used to acquire this sample.
+string RawFileName | Name of acquired file (excluding path).
+string CalibrationFile | Name of calibration file.
+double IstdAmount | The internal standard amount of this sample.
+int RowNumber | The row number of the sample, in the sequence.
+string Path | Path to original raw data (at time sequence was acquired).
+string ProcessingMethodFile | processing method filename
 SampleType SampleType	Type of sample (for example, Blank, Unknown etc.)
-double SampleVolume	sample volume (micro liters)
-double SampleWeight	sample weight
-string[] UserText	Collection of user text. These values are for columns which have configurable titles either in a sequence editor, or set by an application. See also “UserLabels”
+double SampleVolume | sample volume (micro liters)
+double SampleWeight | sample weight
+string[] UserText | Collection of user text. These values are for columns which have configurable titles either in a sequence editor, or set by an application. See also “UserLabels”
 
 On the IRawDataPlus interface:
         
