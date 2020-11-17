@@ -1,3 +1,7 @@
+**NOTE:**
+ 
+The following documentation is distributed as .doc with the [RawFileReader .NET assembly](https://planetorbitrap.com/rawfilereader) and was just re-formatted to markdown.
+
 Reading Files using the C# file reader
 
 Rev: Dec 7 2015
