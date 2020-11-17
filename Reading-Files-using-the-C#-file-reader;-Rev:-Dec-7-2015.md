@@ -200,7 +200,7 @@ If you wish to open a file temporarily, to read the file header only, you can us
 FileHeaderReaderFactory.ReadFile
 The read file method has this signature:
 
-```
+```csharp
 public static IFileHeader ReadFile(string fileName)
 ```
 
