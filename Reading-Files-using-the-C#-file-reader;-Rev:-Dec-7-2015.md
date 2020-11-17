@@ -667,7 +667,9 @@ SelectInstrument(Device.MS, 1);
 ```
 
 Selects the MS data.
-Getting detector details
+
+## Getting detector details
+
 The method “InstrumentData GetInstrumentData();” returns specific details about a detector. (Note: this is not related to instrument methods).
 This table is mostly text, logged by the device driver. Exact meaning of this may depend on the specific device team. The file system can only report the logged text, and does not reformat or interpret it.
 For example: Different driver teams may have different approaches to record an instrument name and Model.
@@ -682,7 +684,8 @@ string Flags	Any other additional information from the detector.
 string AxisLabelX	Suggested label for X axis of this instrument (rarely used in software). Most software will use standard terms such as “m/z” for mass spec detectors, regardless of this value.
 string AxisLabelY	This string may be used to record units for analog data.
 
-Reading Scans
+## Reading Scans
+
 This topic is incomplete. See the definition of IRawDataPlus for available methods.
 The IRawDataPlus interface includes several methods related to reading scan data, particularly from MS.
 Before reading scan data, an application writer needs to know what family of instruments are supported by the algorithm. Data form different MS detectors can vary significantly in format.
@@ -691,8 +694,10 @@ Scans (generically) have values for “position” (x) and “intensity” (y).
 For an MS detector, position is the mass to charge ratio (m/z) and intensity is the absolute abundance.
 For a PDA detector, position is a wavelength, and intensity is absorbance.
 Data which is specific to MS may use the term “mass” implying m/z.
-MS scan overview
-Simple format
+
+## MS scan overview
+
+### Simple format
 Simple instruments (such as a single quad MS) have a scan format which returns one data type, either “profile” or “centroid”. 
 The scans type code (scan event) indicates which of these formats is used.
 Profiles represent a set of raw samples from the instrument, with no analysis. These are generally shown as a continuous line of a plot.
@@ -709,6 +714,8 @@ If the parameter “stats” is passed as NULL, then no statistics data is retur
 If the parameter is not null, then the object is polluted with the scan’s statistics.
 This can reduce the number of interface calls needed, where the application needs a scan, and meta data about the scan.
 The class SegmentedScan implements this interface to the data:
+
+```csharp
 /// <summary>
 /// Interface for Access to the data in a segmented scan
 /// </summary>
@@ -744,24 +751,31 @@ public interface ISegmentedScanAccess
     /// </summary>
     ReadOnlyCollection<IRangeAccess> MassRanges { get; }
 }
+```
 Note that the positions and intensities in this object are not subdivided by segments.
+
 The arrays contain the data for all segments in order.
 Because of this, applications can choose to view the scan as just a set of mass and intensity values.
 Segments are useful for high resolution SIM or SRM data, as it is possible to see the peak groups (centroid) or profiles within each mass window, using the common core plotting tools.
 An application could also choose to do peak integration based on “the data in a particular segment”.
-Complex formats
+
+### Complex formats
+
 Some instruments have a much more complex format of scan data, including two representations of the data (profile and centroid).
 For these instruments, additional data is returned by:
 GetCentroidsStream
 A means of identifying what data may have this extended information, is to examine the packet type form the scan header.
 Types 18, 19, 20 and 20 may have this data.
-Generating Chromatograms
+
+# Generating Chromatograms
 
 The IRawDataPlus interface defines several overloads of methods for generating chromatograms.
 One fact is the same for all methods:
 The interface is only designed to read chromatogram data from one detector at a time.
 However, you can use the thread manager to make new readers for separate detectors if you wish, and can requires chromatograms from multiple detectors in parallel.
 Chromatograms for UV, PDA, and Analog detectors are most commonly generated using the simplest call:
+
+```csharp
 /// <summary>
 /// Create a chromatogram from the data stream
 /// </summary>
@@ -787,11 +801,15 @@ The following class: (in CommonCore.Data.Buisiness)
 public class ChromatogramTraceSettings : CommonCoreDataObject, 
                                          IChromatogramSettingsEx, 
                                          IChromatogramTraceSettingsAccess, ICloneable
+```
+
 May be used to create parameters for each chromatogram trace.
 This method determines if the trace settings are compatible with the selected detector, then calculates the required chromatograms.
 Note that: All chromatograms share the same “scan number” range, which may be set to “-1, -1” for full file.
 There is no limit to the number of chromatograms which may be requested in one call.
 For MS detectors, these overloads may be of interest:
+
+```csharp
 IChromatogramData GetChromatogramData(
     IChromatogramSettings[] settings, int startScan, int endScan, MassOptions toleranceOptions);
 IChromatogramDataPlus GetChromatogramDataEx(
@@ -799,6 +817,8 @@ IChromatogramDataPlus GetChromatogramDataEx(
 
 IChromatogramDataPlus GetChromatogramDataEx(
         IChromatogramSettingsEx[] settings, int startScan, int endScan, MassOptions toleranceOptions);
+```
+
 Tolerance options are applied to mass ranges (for XICs) and to values in scan filters.
 The “massPrecision” value in filters (after converting from a text string) is set based on the tolerance options, when supplied.
 If no tolerance options are supplied, the default value of precision is taken form the mass spectrometer’s run header.
@@ -809,6 +829,8 @@ MS chromatograms are read using parallel code (using the class ChromatogramBatch
 Applications may use this class to configure custom chromatogram generation, such as “reading many chromatograms in parallel, with separate time limits for each chromatogram”.
 Assuming “manager” has been created using “var myThreadManager = RawFileReaderFactory.CreateThreadManager (path);”
 The following method would return an unfiltered TIC from the MS detector.
+
+```csharp
 private static ChromatogramSignal[] GetUnfilteredTic(IRawFileThreadManager manager)
 {
     ChromatogramSignal[] chroTrace;
@@ -828,6 +850,8 @@ private static ChromatogramSignal[] GetUnfilteredTic(IRawFileThreadManager manag
     }
     return chroTrace;
 }
+```
+
 The class “chromatogram trace settings” can be configured to make various other chromatograms.
 For example, this makes an XIC, out of all mass from 0 to 1000:
 string filterAll = string.Empty;
