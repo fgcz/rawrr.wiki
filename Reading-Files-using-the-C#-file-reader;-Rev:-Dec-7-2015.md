@@ -539,13 +539,17 @@ for (int index = 0; index < instMethodCount; index++)
 
 The interface has the following methods to interrogate which instruments logged data in to then file.
 This information is commonly shown as “detector” in applications.
-Method/Property	Notes
-int GetInstrumentCountOfType (Device type)	Gets the number of instruments (data streams) of a certain classification. For example: the number of UV devices which logged data into this file.
-Device GetInstrumentType(int index);	Gets the device type for an instrument data stream at a (zero based) index.
-int InstrumentCount { get; }	Gets the number of instruments (data streams) in this file.
+
+Method/Property | Notes
+---|---
+int GetInstrumentCountOfType (Device type) | Gets the number of instruments (data streams) of a certain classification. For example: the number of UV devices which logged data into this file.
+Device GetInstrumentType(int index); | Gets the device type for an instrument data stream at a (zero based) index.
+int InstrumentCount { get; } | Gets the number of instruments (data streams) in this file.
 
 Example:
 This code makes lists of detectors, to present on the UI:
+
+```csharp
 _instTypes = new List<int>();
 _instCount = new List<int>();
 
@@ -642,14 +646,26 @@ for (int instIndex = 0; instIndex < _raw.InstrumentCount; instIndex++)
     _instTypes.Add((int)instType);
     _instCount.Add(count);
 }
+```
+
 Note: The algorithm above adds instruments to a list, based on the order of detectors.
+
 An alternative way is to use “GetInstrumentCountOfType” for each device type then show “All MS detectors” the “All PDA” etc.
 You can also infer “HasPdaData” etc.  by tests like “GetInstrumentCountOfType(Device.Pda)>0”
-Reading data from detectors
+
+# Reading data from detectors
+
 Before reading any data, a particular instrument (detector) must be selected by calling
+
+```csharp
 SelectInstrument(Device instrumentType, int instrumentIndex);
+```
 Note that the instrument index in this call is “1 based”, so:
+
+```csharp
 SelectInstrument(Device.MS, 1);
+```
+
 Selects the MS data.
 Getting detector details
 The method “InstrumentData GetInstrumentData();” returns specific details about a detector. (Note: this is not related to instrument methods).
