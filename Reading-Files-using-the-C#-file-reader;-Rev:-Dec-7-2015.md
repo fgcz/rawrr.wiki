@@ -193,31 +193,41 @@ This is a variation from the earlier IRawData interface, which returned mostly �
 Note:
 Lazy evaluations can typically be forced by using “deep clone” methods.
 More specific lifetime notes are added for specific methods.
-Inspecting files
+
+# Inspecting files
+
 If you wish to open a file temporarily, to read the file header only, you can use this factory in CommonCore.data.Business
 FileHeaderReaderFactory.ReadFile
 The read file method has this signature:
+
+```
 public static IFileHeader ReadFile(string fileName)
+```
+
 This can get information from (at least) .raw, .pmd and .sld files, without keeping the file open.
 Xcalibur uses this technique to show preview information about a file (such as operator who created the file) in its file open dialog boxes. This same file header is available from additional files within the Xcalibur product family. This document only describes use for the above file extensions. 
-This same data can be obtained by using the property “IFileHeader FileHeader { get; }”, on an open raw file.
-Property	Purpose
-string WhoCreatedId	The creator Id is the full text user name of the user when the file is created.
+This same data can be obtained by using the property `IFileHeader FileHeader { get; }`, on an open raw file.
 
-string WhoCreatedLogon	The creator login name is the user name of the user when the file is created, as entered at the "user name, password" screen in windows.
+Property | Purpose
+---|---
+`string WhoCreatedId` | The creator Id is the full text user name of the user when the file is created.
+`string WhoCreatedLogon` | The creator login name is the user name of the user when the file is created, as entered at the "user name, password" screen in windows.
+`int Revision` | The file format revision
+`DateTime CreationDate` | The file creation date.
 
-int Revision	The file format revision
+# Opening Files
 
-DateTime CreationDate	The file creation date.
-
-Opening Files
 This chapter deals with the fundamentals of opening raw data (for reading). 
 All algorithms which process raw data should accept the IRawDataPlus interfaces (or any members, base class etc. of that interface).
 To fully isolate code from specific implementation, the factory class in CommonCore.data.Business namespace may be used:
+
+```
 RawFileReaderFactory
+```
+
 Code which needs to open a raw file needs to use the Static methods in this class.
 Note that the class “RawFileReaderAdapter” of the raw file reader dll remains public, and can be used to specify that DLL as the reader.
-The remainder of this document only discusses opening raw files via “RawFileReaderFactory”
+The remainder of this document only discusses opening raw files via `RawFileReaderFactory`
 When opening a file:
 Decide first if your application will be using a single thread or multiple threads to access the data.
 In most cases there is no performance penalty in supporting multiple threads (parallel access to the data) so it is reasonable to plan ahead, and open for multiple thread access.
@@ -231,14 +241,18 @@ The raw file reader has two methods to open a file which have a path (string) pa
 The sections below describe these methods.
 An example exists in common core “demos” which shows how to delegate these methods such that business logic does not have to reference the raw file reader DLL.
 See the code in “RawFileReaderDemo” file “program.cs” for this example.
-Single threaded code
 
-The factory method RawFileReaderFactory.ReadFile can be used to open a raw file.
+# Single threaded code
+
+The factory method `RawFileReaderFactory.ReadFile` can be used to open a raw file.
 For example:
+
+```
 Using ( myFile= RawFileReaderFactory.ReadFile (path))
 {
 	DoStuffWith(myFile);
 }
+```
 
 If a using statement is not feasible:
 It is important to dispose of the file after all operations are completed, because the active object keeps a file open on disk.
