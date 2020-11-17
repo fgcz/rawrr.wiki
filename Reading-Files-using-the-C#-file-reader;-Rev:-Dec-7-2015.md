@@ -247,7 +247,7 @@ See the code in “RawFileReaderDemo” file “program.cs” for this example.
 The factory method `RawFileReaderFactory.ReadFile` can be used to open a raw file.
 For example:
 
-```
+```csharp
 Using ( myFile= RawFileReaderFactory.ReadFile (path))
 {
 	DoStuffWith(myFile);
@@ -272,7 +272,7 @@ The factory method `RawFileReaderFactory.CreateThreadManager` can be used to ope
 
 For example:
 
-```
+```csharp
 var myThreadManager = RawFileReaderFactory.CreateThreadManager (path);
 ```
 
@@ -281,7 +281,7 @@ All business logic still accesses the information using the IRawDataPlus interfa
 The usage pattern is as follows.
 Open a file returning a thread data manager:
 
-```
+```csharp
 Try
 {
  myThreadManager = RawFileReaderFactory.CreateThreadManager (filename)
@@ -300,7 +300,7 @@ The action of opening a file executes a small number of “one time” single th
 Important: This “thread manager” cannot itself read any raw data.
 Assuming no exceptions, for each thread which needs access to data (including the current thread, if needed):
 
-```
+```csharp
 IRawDataPlus myThreadDataReader = myThreadManager. CreateThreadAccessor();
 ```
 
@@ -308,7 +308,7 @@ To test for errors, create a thread accessor.
 
 This property:
 
-```
+```csharp
 /// <summary>
 /// Gets the file error state.
 /// </summary>
@@ -320,7 +320,7 @@ Performance Note: Within the C# reader, there is no significant performance over
 Note: The method `CreateThreadAccessor();` is actually a member of the interface `IRawFileThreadAccessor` which has other implementations noted later.
 After all created threads have exited, call:
 
-```
+```csharp
 myThreadManager.Dispose();
 ```
 
@@ -336,7 +336,7 @@ Even though the C# reader natively supports parallel access to data, not all fil
 The interface `IRawFileThreadManager`
 Is defined as follows:
 
-```
+```csharp
 public interface : IRawFileThreadAccessor, IDisposable
 ```
 
@@ -344,7 +344,7 @@ That is: When you open a raw file, and obtain this interface, as described above
 The mechanism for allocating data to threads is descried in `IRawFileThreadAccessor`, so if the application layer code opens a file, it may pass `IRawFileThreadAccessor` to the next layer of code.
 As above, that code can call `CreateThreadAccessor`:
 
-```
+```csharp
 MyMethod(IRawFileThreadAccessor myThreadDataReader)
 IRawDataPlus myThreadDataReader = myThreadDataReader. CreateThreadAccessor();
 ```
@@ -352,14 +352,14 @@ IRawDataPlus myThreadDataReader = myThreadDataReader. CreateThreadAccessor();
 An advantage of this scheme is that an application can be designed to use other readers which do not support the thread manager interface, by using another implementation of `IRawFileThreadAccessor`.
 CommonCore already includes an implementation of this:
 
-```
+```csharp
 public class ThreadSafeRawFileAccess : IRawCache, IRawFileThreadAccessor
 ```
 
 This class permits multi thread support (by `IRawFileThreadAccessor`) to be generated from any instance of IRawDataPlus
 Using this public constructor:
 
-```
+```csharp
 public ThreadSafeRawFileAccess(IRawDataPlus file).
 ```
 
@@ -393,7 +393,7 @@ The following methods or properties can be used to inspect this information:
 
 ## File Header
 
-```
+```csharp
 IFileHeader FileHeader { get; }
 ```
 
@@ -401,7 +401,7 @@ See the chapter above on “Inspecting files” for details about the IFileHeade
 
 ## Autosampler Tray information
 
-```
+```csharp
 IAutoSamplerInformation AutoSamplerInformation { get; }
 ```
 
@@ -423,7 +423,7 @@ string TrayName | Name (model) of the tray
 The data which is entered on the acquisition grid (for example, home page sequence editor) is called “Sample information”
 Use this property to obtain that information.
 
-```
+```csharp
 SampleInformation SampleInformation { get; }
 ```
 
@@ -453,8 +453,11 @@ double SampleWeight | sample weight
 string[] UserText | Collection of user text. These values are for columns which have configurable titles either in a sequence editor, or set by an application. See also “UserLabels”
 
 On the IRawDataPlus interface:
-        
+
+```csharp      
 string[] UserLabel { get; }
+```
+
 Returns labels (titles) for the “user text”, present in “SampleInformation”.
 Note that this is not part of the sample information, due to the way sequences are structured.
 There is one set of column labels for the entire sequence, so “UserLabel” is not part of the data for one sample, permitting the SampleInformation object to be reused for data from the raw file, or from a row in a sequence.
