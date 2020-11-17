@@ -1,6 +1,8 @@
 **NOTE:**
  
-The following documentation is distributed as .doc with the [RawFileReader .NET assembly](https://planetorbitrap.com/rawfilereader) and was just re-formatted to markdown.
+The following documentation is distributed as .doc with the [RawFileReader](https://planetorbitrap.com/rawfilereader) and was just re-formatted to markdown.
+
+“RawFileReader reading tool. Copyright © 2016 by Thermo Fisher Scientific, Inc. All rights reserved.”
 
 Reading Files using the C# file reader
 
