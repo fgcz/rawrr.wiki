@@ -10,17 +10,17 @@ The code is designed for use by 64 bit code only.
 We have only tested this from projects compiled using visual studio 2013 (.net 4.5.1), on windows 7 64 bit.
 We have done limited tests of:
 
-•	Projects which are compiled with VS 2015 (.net 4.6)
-o	The tool will remain at 4.5.1 minimum framework.
-•	Applications running on windows 10.
-o	No known issues.
+* Projects which are compiled with VS 2015 (.net 4.6)
+* The tool will remain at 4.5.1 minimum framework.
+* Applications running on windows 10.
+* No known issues.
 
 # Data Reading Interface
 
 Raw Data is provided using the IRawDataPlus interface.
 This interface and the types used by the interface are defined in the dll:
 
-ThermoFisher.CommonCore.data.dll
+`ThermoFisher.CommonCore.data.dll`
 
 # Brief History
 
@@ -42,11 +42,11 @@ From about 2010 we have supported 64 bit apps on 64 bit “processing workstatio
 ## New technology
 
 In review of our future file reading architecture, .Net came across as a better option that C++.
-•	A key factor in a file reader was “stability”. Net object lifetime and heap management offers higher stability against memory fragmentation and related issues in C++ code. With newer files above 10GB, memory management (even in 64 bit C++) is problematic.
-•	With most code already in .net, we no longer needed to keep both “.net” and “C++” heaps, leading to better memory performance.
-•	The C++ system was a “single thread reader”, using “seek and read”. The .Net framework offers very good parallel tools. It was determined that recoding in “parallel C#” would be more beneficial to stakeholders than “resigning in parallel C++”.
-•	Customer applications went through a COM layer (which we rarely used internally).
-•	Microsoft has committed to making .Net open source and cross platform (Linux and OS X).
+* A key factor in a file reader was “stability”. Net object lifetime and heap management offers higher stability against memory fragmentation and related issues in C++ code. With newer files above 10GB, memory management (even in 64 bit C++) is problematic.
+* With most code already in .net, we no longer needed to keep both “.net” and “C++” heaps, leading to better memory performance.
+* The C++ system was a “single thread reader”, using “seek and read”. The .Net framework offers very good parallel tools. It was determined that recoding in “parallel C#” would be more beneficial to stakeholders than “resigning in parallel C++”.
+* Customer applications went through a COM layer (which we rarely used internally).
+* Microsoft has committed to making .Net open source and cross platform (Linux and OS X).
 
 # Interfaces
 
@@ -54,36 +54,47 @@ In order to plan for this migration, we began to design “C# interfaces” to o
 If we had “the correct interface”, and designed software to use it (rather than linking the C++/CLI code directly), we could then “plug and play” new file reading technology into exiting applications.
 A data reading interface “IRawData” was defined about 2010, for the “Watson LIMS” integration project.
 This interface was designed to return all valuable data in a raw file, such that the data could be:
-•	Transmitted over a network.
-•	Written and read from a XML format.
-•	Read from existing raw files (using the C++ layer).
+
+* Transmitted over a network.
+* Written and read from a XML format.
+* Read from existing raw files (using the C++ layer).
+
 This interface was initially implemented against the existing (32 bit) C++ code, and also against XML data.
 The interface was later implemented against the 64 bit C++ code. Several of our tools were coded to use this interface, where possible.
 Over the next 4 years, limitations in this interface were analyzed. Especially: any data reading limitation which led to code continuing to use the older “C++ DLL” directly, for access to raw data.
 In 2014, the IRawDataPlus interface was completed, and supported by the CommonCore 2.0 project, offering more extensive data reading features. For backwards compatibility, this inherits from IRawData.
 This interface was initially implemented using IoAdapater64, which was linked to the 64 bit “ThermoFisher.Foundtion.Io.dll”, which in turn linked directly to the 64 bit compilation of the C++ project “fileio.dll”.
-Pure .Net reader
+
+## Pure .Net reader
+
 Having completed a better interface to our data, we were able to create a new 64 bit file reader in pure .net. By knowing we were “always 64 bit”, no more “complex 32 bit memory model management” was needed. By being in .Net, we gained the significant advantages of Microsoft’s memory management scheme.
 This project was added to common core 3.0.
 CommonCore 3.0 includes an improved definition of the IRawDataPlus interface, which remains compile time compatible with the earlier versions.
 Interface definitions to all data are defined in the “ThermoFisher.CommonCore.data.dll”
 The C# file reading code is in “ThermoFisher.CommonCore.RawFileReader.dll”
 Although projects may link directly to the factories in “RawFileReader”, it is recommended that factories in “data” are used, as we may provide alternative technologies in future. There is no significant performance difference between these choices, and applications may use either set of factories.
-Raw File structure
-Overview
+
+# Raw File structure
+
+## Overview
+
 Raw files are designed with “meta data” at the start, such as “sample information” followed by a number of “Instruments”.
 The term “Instrument” in a raw file refers to a single device (one detector, or one auto-sampler). Instrument (in this context) does not refer to “the collection of devices in the used to acquire data”. In the terms of the Xcalibur data system, that is referred to as “the configured set of instruments”.
 So: Raw file collected from the following devices:
-•	A mass spectrometer.
-•	An LC pump.
-•	A UV detector
-•	An auto sampler
+
+* A mass spectrometer.
+* An LC pump.
+* A UV detector
+* An auto sampler
+
 May potentially have 4 “instruments” in the file.
 Two of the instruments (mass spectrometer, UV detector) are detectors, and can return chromatography data.
 Only one of the instruments (the mass spectrometer) has scanning data.
 The other instruments (the LC pump, the auto sampler) can (at most) record:
-•	The name of the instrument (instrument name, model, serial number etc.)
-•	Logs from the instrument (such as status log, giving “pump pressures over time”).
+
+* The name of the instrument (instrument name, model, serial number etc.)
+* Logs from the instrument (such as status log, giving “pump pressures over time”).
+
 The raw file system defines only two types of scanning detectors: Mass spectrometer and PDA (UV photo diode array detector).
 The raw file has a “flat model” in that each instrument has the same set of available entry points (all instruments may have a status stream, etc.). 
 When using data from a raw file, applications can inspect what instruments are available, and should only display to the operator the data which is relevant to that detector type.
@@ -92,11 +103,15 @@ The “instruments which log data” in a raw file, do not have a “one to one 
 For example:
 A “mass spectrometer detector” may also have analog inputs on the same mechanical device.
 This device may therefore record three instrument streams:
-•	One MS detector
-•	Two analog detectors.
+
+* One MS detector
+* Two analog detectors.
+
 If the analog channels are sampled at the same rate, there may be two instruments:
-•	One MS detector
-•	One analog detector, with 2 channels.
+
+* One MS detector
+* One analog detector, with 2 channels.
+
 Each “instrument” has only one “time series” and may record one or more channels per time point.
 A file may only contain one “MS detector” and may have multiple instances of all other instrument types.
 Note that instruments may only have data pertinent to that instrument type, so:
@@ -107,35 +122,49 @@ This permits, for example a “status log display” to be based on “IRawDataP
 This also permits future flexibility:
 Although “get a scan” is not currently defined for a “non-scanning detector”, research code can log data for a device of type “other” and can inspect that data “scan by scan”, as all devices in fact have the same entry points, and the same data logging features.
 Instruments in the raw file are separated into two basic base classes internally:
-•	MS Detectors
-•	All other devices.
+
+* MS Detectors
+* All other devices.
+
 Methods relating to “scan filters” and “scan events” are specific to MS detectors, and should never be called after selecting any other instrument type. Such calls will always throw exceptions.
+
 A very simplified view of the file is: 
  
+IMAGE missing
+
 The raw file begins with (fixed) header information, such as time stamp, sample name, vial number etc.
 Other blocks (not listed) include autosampler tray data, and other information known before any data is acquired. A copy of the “instrument method” is included in the file. As noted above, this is not directly connected to the “instrument list” which is an index to the list of “detector data streams” contained in the file.
 For each instrument in the list, there is a data area (an instrument), which can be viewed by calling the “SelectInstrument” method on the IRawDataPlus interface.
 In this example, there are two instruments.
-•	MS
-•	UV
+
+* MS
+* UV
+
 Each instrument contains an index table to the various objects and streams available for an instrument. For example Within the MS data, the next level of indexing includes:
- 
+
+IMAGE missing
 
 After calling “SelectInstrument”, methods such as “GetStatusLogForRetentionTime” can inspect these data streams.
 Note that the device data steams do not contain “chromatograms”. As in the term XIC (eXtracted Ion Chromatogram), chromatograms are created from other data.
-About logs
+
+# About logs
+
 Much of the (non-scan) data in raw files is in log format.
 This includes:
-•	Tune method
-•	Status Log
-•	Trailer extra log
+
+* Tune method
+* Status Log
+* Trailer extra log
+
 Logs have a “header” which defines the record format of the log, and fixed size records.
 For example:
 A certain devices status log may record two integers and a float, recorded as:
-Field name	Data Type	Bytes
-Temperature 1	Short int	2
-Temperature 2	Short int	2
-Pressure	32 bit float	4
+
+Field name | Data Type | Bytes
+---|---|---
+Temperature 1 | Short int | 2
+Temperature 2 | Short int | 2
+Pressure | 32 bit float | 4
 
 Each log record would then be exactly 8 bytes long.
 The header would then return the filed labels “Temperature 1”, “Temperature 2”, “Pressure”.
@@ -144,11 +173,15 @@ Most logs are returned as formatted strings, ready for display.
 By using the header information, applications can reformat the log data as needed.
 One of the logs is intended to contain additional numeric data about MS scans (the “trailer extra” log). This log may be accessed directly in numeric form, as it is used for certain calculations.
 The name “trailer extra” comes from the following design:
-•	Scan data is logged first by instruments.
-•	A “scan trailer” is then written, including some information about that scan (such as retention time, or base peak mass).
+
+* Scan data is logged first by instruments.
+* A “scan trailer” is then written, including some information about that scan (such as retention time, or base peak mass).
+
 That trailer is in a fixed format, so that all applications know that “retention time” is a valid field.
 All other (device specific) data about a scan follows as a “trailer extra” record.
-Object lifetime
+
+# Object lifetime
+
 It is important to consider that this interface is connected to a data source. In the case of the C# file reader that is “an open handle to a file”. In the case of other implementations of IRawDataPlus, this may be a “network connection”, “a database” etc.
 In general:
 Avoid “disposing” of the returned interface until all data has been extracted.
