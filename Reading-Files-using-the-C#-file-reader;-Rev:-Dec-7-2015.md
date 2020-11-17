@@ -512,6 +512,8 @@ Method/Proerty | Meaning
 `string GetInstrumentMethod(int index);` | Gets a text form of an instrument method, for a specific instrument. “index” is the zero based index into the count of available instruments. The property "InstrumentMethodsCount", determines the valid range of "index" for this call. Some instruments do not log this data. Always test "string.IsNullOrEmpty" on the returned value. Multiple lines should be split using `\n`.
 
 This code example adds “instrument names” and multi-line method text to a grid control “dataGrid”:
+
+```csharp
 var names=_raw.GetAllInstrumentFriendlyNamesFromInstrumentMethod();
 int row = 0;
 
@@ -531,7 +533,9 @@ for (int index = 0; index < instMethodCount; index++)
         dataGrid.Rows[row++].Cells[0].Value = s;
     }
 }
-Instrument (Detector) List
+```
+
+# Instrument (Detector) List
 
 The interface has the following methods to interrogate which instruments logged data in to then file.
 This information is commonly shown as “detector” in applications.
