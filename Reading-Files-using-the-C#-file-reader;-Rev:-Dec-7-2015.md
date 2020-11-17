@@ -792,7 +792,11 @@ Chromatograms for UV, PDA, and Analog detectors are most commonly generated usin
 /// Chromatogram points
 /// </returns>
 IChromatogramData GetChromatogramData(IChromatogramSettings[] settings, int startScan, int endScan);
+```
+
 The following class: (in CommonCore.Data.Buisiness)
+
+```csharp
 /// <summary>
 /// Settings to define a chromatogram Trace.
 /// </summary>
@@ -805,7 +809,7 @@ public class ChromatogramTraceSettings : CommonCoreDataObject,
 
 May be used to create parameters for each chromatogram trace.
 This method determines if the trace settings are compatible with the selected detector, then calculates the required chromatograms.
-Note that: All chromatograms share the same “scan number” range, which may be set to “-1, -1” for full file.
+**Note that: All chromatograms share the same “scan number” range, which may be set to “-1, -1” for full file.**
 There is no limit to the number of chromatograms which may be requested in one call.
 For MS detectors, these overloads may be of interest:
 
@@ -825,7 +829,7 @@ If no tolerance options are supplied, the default value of precision is taken fo
 The “Ex” settings permit an application to supply a “compound name”, for use when the MS data has compound names embedded in the scan events.
 The “IChromatogramDataPlus” extends the returned data, by adding “base peak” values.
 See IRawDataPlus definition for details on the specific parameters.
-MS chromatograms are read using parallel code (using the class ChromatogramBatchGenerator).
+MS chromatograms are read using parallel code (using the class `ChromatogramBatchGenerator`).
 Applications may use this class to configure custom chromatogram generation, such as “reading many chromatograms in parallel, with separate time limits for each chromatogram”.
 Assuming “manager” has been created using “var myThreadManager = RawFileReaderFactory.CreateThreadManager (path);”
 The following method would return an unfiltered TIC from the MS detector.
@@ -854,6 +858,8 @@ private static ChromatogramSignal[] GetUnfilteredTic(IRawFileThreadManager manag
 
 The class “chromatogram trace settings” can be configured to make various other chromatograms.
 For example, this makes an XIC, out of all mass from 0 to 1000:
+
+```csharp
 string filterAll = string.Empty;
 
 // make a request for the chromatogram.
@@ -864,9 +870,11 @@ new ChromatogramTraceSettings(TraceType.MassRange)
     Filter = filterAll,
     MassRanges = new[] { Range.Create(0,1000) }
 };
+```
 
 This block of code makes an XIC of a single ion plus tolerance, from scans of type “ms”, assuming “file” is created as above
 
+```csharp
 IRawDataPlus file;
 // Other code to open this file…
 
@@ -894,19 +902,24 @@ MassOptions tolerance=new MassOptions(){Tolerance = 0.05,ToleranceUnits = Tolera
 
 // read the chromatogram (1422 to 1422.1)
 var data = file.GetChromatogramData(allSettings, -1, -1, tolerance);
+```
+
 The examples above create a single chromatogram. Note that the settings are passed as an array.
 Any number of chromatograms can be read from a detector. It is usually more efficient to request multiple chromatogram per call.
 Having read multiple chromatograms, the following line (from the examples above)  will still work to extract the data into objects, where the data can be manipulated further:
 
+```csharp
 // split the data into chromatograms
 chroTrace = ChromatogramSignal.FromChromatogramData(data);
+```
 
-Creating custom chromatograms
+## Creating custom chromatograms
 Chromatograms may be made in a custom manner, just by writing your own code to read and analyze scans. However, the class “ParallelChromatogramFactory” can be used to generate a wide variety of chromatograms, from MS data.
 For example: Having a separate set of retention time limits for each chromatogram.
 This factory is used by the .Net raw file reader internally, with specific rules based on the passed in chromatogram trace settings.
 You could use a pattern like this to configure the generator:
 
+```csharp
 public class Limit
 {
     public double Low { get; set; }
@@ -962,11 +975,14 @@ private ChromatogramDelivery[] CreateMassChromatogramJobs
     }
     return deliveries;
 }
+```
 
 In simple terms:
 The chromatogram generator relies on just 2 things: “scanSelector:” determines if a scan should be included in a chromatogram, and “pointRequests:” determine how a numeric value is calculated from the data for an included scan.
 See the object help for more details.
-Scan types, events and filters
+
+# Scan types, events and filters
+
 This topic is specific to MS data.
 There are three terms which are used to describe “how a mass spectrometer is programmed to scan”
 Term	Meaning	
