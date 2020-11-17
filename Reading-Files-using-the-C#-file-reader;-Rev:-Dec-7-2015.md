@@ -462,16 +462,26 @@ Returns labels (titles) for the “user text”, present in “SampleInformation
 Note that this is not part of the sample information, due to the way sequences are structured.
 There is one set of column labels for the entire sequence, so “UserLabel” is not part of the data for one sample, permitting the SampleInformation object to be reused for data from the raw file, or from a row in a sequence.
 Opening SLD files (Xcalibur sequence) is a separate feature, and is separately documented (see “Opening other files” chapter).
-Instrument method
-Introduction
+
+# Instrument method
+
+## Introduction
+
 For raw files which were acquired using an instrument method, it is possible to read:
-•	The names of the instruments used
-•	The text version of the instrument method, for each instrument.
+
+* The names of the instruments used
+* The text version of the instrument method, for each instrument.
+
 Not all raw files have an instrument method.  First test to see if a method is present:
+
+```csharp
 bool HasInstrumentMethod { get; }
+```
+
 If this returns false, then the returned information from the following methods is undefined by the interface (they should not be called).
-The property “InstrumentMethodsCount” returns the number of instruments which saved data in the instrument method.
-Instrument methods within a raw file
+The property `InstrumentMethodsCount` returns the number of instruments which saved data in the instrument method.
+
+## Instrument methods within a raw file
 
 Raw files can contain a complete copy of the instrument method used to acquire the file.
 This is an optional feature: Sometimes data created by an application window, or as part of a tuning or calibration workflow, would not have any method.
@@ -484,26 +494,28 @@ There is also a distinction between “devices which save an instrument method�
 This section is about “devices which save an instrument method” only. Devices which have data within an instrument method do not necessarily log any other data in the file. A common example is an autosampler, which typically has an injection method, but would have no time series data logged in a raw file. So: You cannot call “SelectInstrument” with a detector of type “Autosampler”.
 The activity of “Exporting” an instrument method needs special attention, as described in the table below.
 
-Note: The “InstrumentMethodsCount” is not related to “the number of detectors which logged data in the raw file”. Some instruments (such as most autosamplers) log no data, and some instruments (such as multi-channel UV) may have multiple detectors.
-All other properties of the instrument method have one entry per instrument (as in “InstrumentMethodsCount”.
+Note: The `InstrumentMethodsCount` is not related to “the number of detectors which logged data in the raw file”. Some instruments (such as most autosamplers) log no data, and some instruments (such as multi-channel UV) may have multiple detectors.
+All other properties of the instrument method have one entry per instrument (as in `InstrumentMethodsCount`.
 Instruments have:
-•	Instrument names: Which are not normally displayed (and may be the “registry key names” for the instruments). These names are also “stream names” in the compound document for an instrument method file.
-•	Friendly names: Which are longer (descriptive) display names.
-•	Method text: Which is multi-line text describing the method.
+
+* Instrument names: Which are not normally displayed (and may be the “registry key names” for the instruments). These names are also “stream names” in the compound document for an instrument method file.
+* Friendly names: Which are longer (descriptive) display names.
+* Method text: Which is multi-line text describing the method.
 Here’s a summary of the methods and properties related to embedded methods.
 
-Method/Proerty	Meaning
-int InstrumentMethodsCount { get; }	Gets the number of instruments which have saved method data, within the instrument method embedded in this file.
-string[] GetAllInstrumentFriendlyNamesFromInstrumentMethod();	Gets all instrument “friendly names” from the instrument method. These are the "display names" or product names for the instruments. For example: suppose you wanted to display instrument method data as “one tab per instrument”, then these names may be used as “tab names”.
-string[] GetAllInstrumentNamesFromInstrumentMethod();	Gets names of all instruments, which have a method stored in the raw file's copy of the instrument method file. These names are "Device internal names" which map to storage names within an instrument method, and other instrument data (such as registry keys). Use "GetAllInstrumentFriendlyNamesFromInstrumentMethod” to get display names for instruments.
-bool ExportInstrumentMethod(string methodFilePath, bool forceOverwrite);	Export the instrument method to a file.
+Method/Proerty | Meaning
+---|---
+`int InstrumentMethodsCount { get; }` | Gets the number of instruments which have saved method data, within the instrument method embedded in this file.
+`string[] GetAllInstrumentFriendlyNamesFromInstrumentMethod();` | Gets all instrument “friendly names” from the instrument method. These are the "display names" or product names for the instruments. For example: suppose you wanted to display instrument method data as “one tab per instrument”, then these names may be used as “tab names”.
+`string[] GetAllInstrumentNamesFromInstrumentMethod();` | Gets names of all instruments, which have a method stored in the raw file's copy of the instrument method file. These names are "Device internal names" which map to storage names within an instrument method, and other instrument data (such as registry keys). Use "GetAllInstrumentFriendlyNamesFromInstrumentMethod” to get display names for instruments.
+`bool ExportInstrumentMethod(string methodFilePath, bool forceOverwrite);` | Export the instrument method to a file.
 Because of the many potential issues with this, use with care, especially if adding to a customer workflow. Try catch should be used with this method. .Net exceptions may be thrown, for example if the path is not valid. Not all instrument methods can be exported, depending on raw file version, and how the file was acquired.
 If the "instrument method file name" is not present in the sample information, then the exported data may not be a complete method file.
 Not all exported files can be read by an instrument method editor. Instrument method editors may only be able to open methods when the exact same list of instruments is configured.
 Code using this feature should handle all cases.
 When the “forceOverwrite” parameter is true, then this call is permitted to save over existing files of the same name. If false: UnauthorizedAccessException will occur if there is an existing read only file.
-string GetInstrumentMethod(int index);	Gets a text form of an instrument method, for a specific instrument.
-“index” is the zero based index into the count of available instruments. The property "InstrumentMethodsCount", determines the valid range of "index" for this call. Some instruments do not log this data. Always test "string.IsNullOrEmpty" on the returned value. Multiple lines should be split using "\n".
+`string GetInstrumentMethod(int index);` | Gets a text form of an instrument method, for a specific instrument.
+“index” is the zero based index into the count of available instruments. The property "InstrumentMethodsCount", determines the valid range of "index" for this call. Some instruments do not log this data. Always test "string.IsNullOrEmpty" on the returned value. Multiple lines should be split using `\n`.
 
 This code example adds “instrument names” and multi-line method text to a grid control “dataGrid”:
 var names=_raw.GetAllInstrumentFriendlyNamesFromInstrumentMethod();
