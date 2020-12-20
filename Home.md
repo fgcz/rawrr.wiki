@@ -1,4 +1,4 @@
-![rawRHexSticker](https://github.com/cpanse/rawR/blob/master/rawRcolor10%25.png)
+![rawrrHexSticker](https://github.com/fgcz/rawrr/blob/master/rawrr_logo.png)
 
 # Welcome to the rawrr wiki!
 
